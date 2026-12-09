@@ -1,0 +1,117 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "ElevaTech API",
+    "version": "1.2.0"
+  },
+  "servers": [
+    {
+      "url": "https://gift-dicing-overhang.ngrok-free.dev"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/ordenes/tecnico/{idTecnico}": {
+      "get": {
+        "summary": "Consultar órdenes pendientes o en proceso de un técnico",
+        "operationId": "getOrdenesByTecnicoId",
+        "parameters": [
+          {
+            "name": "idTecnico",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Lista de órdenes asignadas al técnico" }
+        }
+      }
+    },
+    "/api/clientes": {
+      "get": {
+        "summary": "Consultar todos los clientes o edificios registrados",
+        "operationId": "getClientes",
+        "responses": {
+          "200": { "description": "Lista completa de clientes" }
+        }
+      }
+    },
+    "/api/equipos": {
+      "get": {
+        "summary": "Consultar todos los equipos o ascensores registrados",
+        "operationId": "getEquipos",
+        "responses": {
+          "200": { "description": "Lista completa de equipos y su estado" }
+        }
+      }
+    },
+    "/api/tecnicos": {
+      "get": {
+        "summary": "Consultar todos los técnicos registrados",
+        "operationId": "getTecnicos",
+        "responses": {
+          "200": { "description": "Lista completa de técnicos disponibles" }
+        }
+      }
+    },
+    "/api/ordenes": {
+      "get": {
+        "summary": "Consultar todas las órdenes de trabajo del sistema",
+        "operationId": "getAllOrdenes",
+        "responses": {
+          "200": { "description": "Lista general de órdenes" }
+        }
+      },
+      "post": {
+        "summary": "Crear una nueva orden de trabajo",
+        "operationId": "crearOrden",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [ "idEquipo", "idTecnico", "fechaProgramada", "estado" ],
+                "properties": {
+                  "idEquipo": {
+                    "type": "integer",
+                    "description": "ID numérico del equipo o ascensor"
+                  },
+                  "idTecnico": {
+                    "type": "integer",
+                    "description": "ID numérico del técnico asignado"
+                  },
+                  "fechaProgramada": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Fecha y hora programada en formato ISO 8601 (ej. 2026-12-10T10:00:00Z)"
+                  },
+                  "estado": {
+                    "type": "string",
+                    "description": "Estado inicial de la orden (ej. Pendiente)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Orden de trabajo creada exitosamente" }
+        }
+      }
+    }
+  }
+}
