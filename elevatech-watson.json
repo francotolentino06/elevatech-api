@@ -1,0 +1,236 @@
+﻿{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "ElevaTech Watson API",
+    "version": "2.2.0",
+    "description": "API operativa de ElevaTech Peru S.A.C. para consulta de tecnicos, equipos urgentes, ordenes, historial de equipos, semaforo de clientes, briefing diario y creacion de ordenes correctivas."
+  },
+  "servers": [
+    {
+      "url": "https://tu-tunel.trycloudflare.com"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Watson-Key"
+      }
+    },
+    "schemas": {
+      "RespuestaOperativa": {
+        "type": "object",
+        "properties": {
+          "respuesta": {
+            "type": "string"
+          }
+        }
+      },
+      "CrearOrdenCorrectivaInput": {
+        "type": "object",
+        "required": [
+          "codigoSerie",
+          "idTecnico",
+          "confirmadoPorSupervisor"
+        ],
+        "properties": {
+          "codigoSerie": {
+            "type": "string",
+            "description": "Codigo de serie del equipo, por ejemplo AC-004, ASC-008 o IND-014."
+          },
+          "idTecnico": {
+            "type": "integer",
+            "description": "Identificador numerico real del tecnico obtenido desde la base de datos."
+          },
+          "confirmadoPorSupervisor": {
+            "type": "boolean",
+            "description": "Debe enviarse en true unicamente despues de la confirmacion explicita del supervisor."
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/watson/tecnicos-disponibles": {
+      "get": {
+        "operationId": "obtenerTecnicosDisponibles",
+        "summary": "Obtener tecnicos disponibles",
+        "description": "Consulta los tecnicos disponibles sin ordenes activas, su ID numerico, su especialidad y la carga de ordenes activas de los ocupados.",
+        "responses": {
+          "200": {
+            "description": "Disponibilidad y carga de tecnicos obtenida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaOperativa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watson/equipos-urgentes": {
+      "get": {
+        "operationId": "obtenerEquiposUrgentes",
+        "summary": "Obtener equipos urgentes",
+        "description": "Consulta los equipos criticos o con inspeccion en estado Malo que requieren atencion urgente.",
+        "responses": {
+          "200": {
+            "description": "Equipos urgentes obtenidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaOperativa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watson/resumen-ordenes": {
+      "get": {
+        "operationId": "obtenerResumenOrdenes",
+        "summary": "Obtener resumen de ordenes",
+        "description": "Consulta el conteo global de ordenes de trabajo en estado Pendiente, En proceso y Completada.",
+        "responses": {
+          "200": {
+            "description": "Resumen operativo de ordenes obtenido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaOperativa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watson/equipos/{codigo}/historial": {
+      "get": {
+        "operationId": "obtenerHistorialEquipo",
+        "summary": "Obtener historial de equipo",
+        "description": "Consulta el historial de inspecciones, fallos en estado Malo y cantidad de evidencias de un equipo por su codigo de serie.",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "description": "Codigo de serie del equipo, por ejemplo AC-004.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "description": "Cantidad maxima de inspecciones recientes a consultar entre 1 y 30.",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historial del equipo obtenido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaOperativa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watson/clientes/{idCliente}/semaforo-activos": {
+      "get": {
+        "operationId": "obtenerSemaforoCliente",
+        "summary": "Obtener semaforo de cliente",
+        "description": "Consulta el semaforo de estado de activos (Malo, Regular, Bien, Sin inspeccion) y hallazgos sin foto de un cliente por su ID numerico.",
+        "parameters": [
+          {
+            "name": "idCliente",
+            "in": "path",
+            "required": true,
+            "description": "Identificador numerico del cliente.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Semaforo de activos del cliente obtenido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaOperativa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watson/briefing-diario": {
+      "get": {
+        "operationId": "obtenerBriefingDiario",
+        "summary": "Obtener briefing diario",
+        "description": "Genera el briefing operativo del dia con conteo de ordenes, tecnicos disponibles con su ID y ultimas alertas criticas.",
+        "responses": {
+          "200": {
+            "description": "Briefing operativo del dia obtenido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaOperativa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watson/ordenes-correctivas": {
+      "post": {
+        "operationId": "crearOrdenCorrectiva",
+        "summary": "Crear orden correctiva",
+        "description": "Crea una orden de trabajo correctiva en estado Pendiente para el equipo y tecnico indicados tras confirmacion explicita del supervisor.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearOrdenCorrectivaInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Orden correctiva creada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaOperativa"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
